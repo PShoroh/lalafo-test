@@ -5,6 +5,8 @@ namespace App\Entity;
 use App\Repository\OrderItemRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
+
 
 #[ORM\Entity(repositoryClass: OrderItemRepository::class)]
 class OrderItem
@@ -14,16 +16,22 @@ class OrderItem
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column]
-    private ?int $order_id = null;
+    #[ORM\ManyToOne(targetEntity: Order::class, inversedBy: 'items')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Order $order = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank]
     private ?string $product_name = null;
 
     #[ORM\Column]
+    #[Assert\NotBlank]
+    #[Assert\Positive]
     private ?int $quantity = null;
 
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
+    #[Assert\NotBlank]
+    #[Assert\Positive]
     private ?string $price = null;
 
     public function getId(): ?int
@@ -76,6 +84,14 @@ class OrderItem
     {
         $this->price = $price;
 
+        return $this;
+    }
+    public function getOrder(): ?Order
+    {
+        return $this->order;
+    }
+    public function setOrder(?Order $order): static {
+        $this->order = $order;
         return $this;
     }
 }
