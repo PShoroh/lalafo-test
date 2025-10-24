@@ -40,4 +40,36 @@ class OrderRepository extends ServiceEntityRepository
     //            ->getOneOrNullResult()
     //        ;
     //    }
+    public function findByFilters(array $filters, int $page = 1, int $limit = 10)
+    {
+        $qb = $this->createQueryBuilder('o');
+
+        if (!empty($filters['status'])) {
+            $qb->andWhere('o.status = :status')
+                ->setParameter('status', $filters['status']);
+        }
+
+        if (!empty($filters['date_from'])) {
+            $qb->andWhere('o.created_at >= :date_from')
+                ->setParameter('date_from', new \DateTimeImmutable($filters['date_from']));
+        }
+        if (!empty($filters['date_to'])) {
+            $qb->andWhere('o.created_at <= :date_to')
+                ->setParameter('date_to', new \DateTimeImmutable($filters['date_to']));
+        }
+
+        if (!empty($filters['email'])) {
+            $qb->andWhere('o.customer_email LIKE :email')
+                ->setParameter('email', '%' . $filters['email'] . '%');
+        }
+
+        $sortField = $filters['sort'] ?? 'o.created_at';
+        $sortOrder = $filters['order'] ?? 'DESC';
+        $qb->orderBy($sortField, $sortOrder);
+
+        $qb->setFirstResult(($page - 1) * $limit)
+            ->setMaxResults($limit);
+
+        return $qb->getQuery()->getResult();
+    }
 }
