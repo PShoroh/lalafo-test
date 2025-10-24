@@ -75,6 +75,12 @@
         }
     },
     "require-dev": {
+        "codeception/codeception": "^5.3",
+        "codeception/module-asserts": "^3.2",
+        "codeception/module-db": "^3.2",
+        "codeception/module-phpbrowser": "^3.0",
+        "codeception/module-rest": "^3.4",
+        "codeception/module-symfony": "^3.7",
         "doctrine/doctrine-fixtures-bundle": "^4.3",
         "symfony/maker-bundle": "^1.64"
     }
